@@ -1,3 +1,34 @@
+## [2.15.10] - 2026-12-08
+
+### `space`
+- Added: new chemistry `space-ff-V1.1` for fresh frozen 144 * 144 spots, with whitelists `bc1.txt` and `bc2.txt` (144 barcodes each) and three linkers under `celescope/data/chemistry/space-ff-V1.1/`. `AutoSpace` now tests `space-ff` and `space-ff-V1.1` against the same 3' linker and reports whichever whitelist validates.
+
+
+## [2.15.9] - 2026-12-04
+
+### `tag`
+- Added: `split_tag --split_atac` now also plots the ATAC UMAP from `{atac_dir}/outs/umap_coord.tsv`, colouring cells by cluster and by tag assignment, and writes `atac/umap_cluster.html` and `atac/umap_tag.html`.
+- Fixed: `split_tag --split_cite` could not find the citeseq UMI matrix produced by `multi_citeseq`, because it only looked for `{cite_dir}/*/outs/{sample}_citeseq.mtx.gz` while `count_cite` writes `*_citeseq.mtx.gz` directly under its step directory without an `outs/` level. The matrix is now searched in `{cite_dir}/*/` and `{cite_dir}/` as a fallback.
+- Changed: `split_tag --split_dynaseq` now takes the dynaseq directory from `--match_dir` (the 4th mapfile column) instead of a separate `--dynaseq_dir`; `--dynaseq_dir` has been removed. `multi_tag` checks that the 4th column really is a dynaseq output directory (`outs/{sample}.h5ad`, `outs/labeled/`, `outs/unlabeled/`) before generating the command.
+
+
+## [2.15.7] - 2026-12-02
+
+### `tag`
+- Added: `split_tag --split_cite --cite_dir` splits the citeseq UMI matrix (`*count_cite/*_citeseq.mtx.gz`) by tag assignment, writing `cite/{tag}_citeseq.mtx.gz`. Barcodes absent from the citeseq matrix are skipped.
+- Added: `split_tag --split_dynaseq --dynaseq_dir` adds a `tag` column to `obs` of the dynaseq `outs/{sample}.h5ad` (barcodes without a tag are labelled `Undetermined`) and splits the labeled/unlabeled matrices into `dynaseq/{tag}_{suffix}_filtered/`. The h5ad itself is not split.
+- Fixed: `split_fl_vdj` now parses contig names by `_` and joins the first three fields as the cell barcode, fixing barcode matching for FASTQ entries.
+- Added: `split_tag --split_atac --atac_dir` splits ATAC `fragments.tsv.gz`, `cell_qc_metrics.tsv` and `*_filtered_peak_count.h5` by tag assignment.
+- Added: `multi_tag` automatically detects whether the 4th mapfile column is a dynaseq directory and forwards the matching `--dynaseq_dir` for `split_tag`.
+
+### `barcode`
+- Added: `--barcode_mismatch` (default 1) sets the allowed number of mismatches for each barcode segment; it is forced to 0 when any barcode segment is shorter than 8 bp. The "Corrected Reads" help text now reports the actual mismatch value in use.
+
+### `utils`
+- Added: `scripts/hotspot_to_bed.py` converts a `gene mutation` list into a GRCh38 BED file by querying Ensembl REST, and writes `{output}.bed`, `{output}.tsv` and `{output}.errors.tsv`.
+- Added: `scripts/hotspot_coverage.py` computes per-cell per-hotspot reads and UMIs from a single-cell BAM, outputting coverage tables and plots with `--barcodes_file` used as the denominator for `pct_cells` and mean reads/UMIs.
+
+
 ## [2.15.6] - 2026-11-11
 
 ### `utils`

@@ -1,5 +1,9 @@
+import os
+
 from celescope.tag.__init__ import __ASSAY__
 from celescope.tools.multi import Multi
+from celescope.tools.__init__ import OUTS_DIR
+from celescope.dynaseq.__init__ import DYNA_MATRIX_DIR_SUFFIX
 
 
 class Multi_tag(Multi):
@@ -55,12 +59,34 @@ class Multi_tag(Multi):
         step = "split_tag"
         umi_tag_file = f'{self.outdir_dic[sample]["count_tag"]}/{sample}_umi_tag.tsv'
         cmd_line = self.get_cmd_line(step, sample)
+        self.check_cite_dir()
+        self.check_dynaseq_dir(self.col4_dict[sample])
         cmd = (
             f"{cmd_line} "
             f"--match_dir {self.col4_dict[sample]} "
             f"--umi_tag_file {umi_tag_file} "
         )
         self.process_cmd(cmd, step, sample, m=5, x=1)
+
+    def check_cite_dir(self):
+        if not self.args.split_cite:
+            return
+        if not self.args.cite_dir:
+            raise ValueError("must provide --cite_dir to use --split_cite")
+        if not os.path.isdir(self.args.cite_dir):
+            raise ValueError(f"--cite_dir does not exist: {self.args.cite_dir}")
+
+    def check_dynaseq_dir(self, match_dir):
+        if not self.args.split_dynaseq:
+            return
+        outs_dir = f"{match_dir}/{OUTS_DIR}"
+        labeled_dir = f"{outs_dir}/{DYNA_MATRIX_DIR_SUFFIX[0]}"
+        unlabeled_dir = f"{outs_dir}/{DYNA_MATRIX_DIR_SUFFIX[1]}"
+        if not (os.path.exists(labeled_dir) and os.path.exists(unlabeled_dir)):
+            raise ValueError(
+                f"--match_dir is not a dynaseq directory: {match_dir} "
+                f"(expected {labeled_dir} and {unlabeled_dir})"
+            )
 
 
 def main():

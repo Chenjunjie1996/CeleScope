@@ -412,10 +412,10 @@ class AutoSpace(Auto):
         super().__init__(fq1_list, CHEMISTRY_DICT, max_read)
 
     def seq_chemistry(self, seq: str):
-        if seq[44 : 44 + 16] == "CTGTCTCTTATACACA" and self.is_valid_bc(
-            seq, "space-ff"
-        ):
-            return "space-ff"
+        if seq[44 : 44 + 16] == "CTGTCTCTTATACACA":
+            for chemistry in ["space-ff", "space-ff-V1.1"]:
+                if self.is_valid_bc(seq, chemistry):
+                    return chemistry
         for chemistry in ["space-ffpe", "space-ffpe-V1.1"]:
             if self.is_valid_bc(seq, chemistry):
                 return chemistry
@@ -429,6 +429,12 @@ class AutoSpace(Auto):
             self.chemistry_count["space-ffpe-V1.1"] += self.chemistry_count[
                 "space-ffpe"
             ]
+
+        if self.chemistry_count["space-ff-V1.1"] >= self.max_read * 0.1:
+            print(
+                "Enough space-ff-V1.1 reads detected. Add space-ff chemistry count to space-ff-V1.1 chemistry count"
+            )
+            self.chemistry_count["space-ff-V1.1"] += self.chemistry_count["space-ff"]
 
         sorted_counts = sorted(
             self.chemistry_count.items(), key=lambda x: x[1], reverse=True
@@ -455,7 +461,7 @@ class AutoFlv(Auto):
         """
         Returns: chemistry or None
         """
-        for chemistry in ["flv", "flv-V2"]:
+        for chemistry in ["flv", "flv-V2", "bulk_vdj"]:
             if self.is_valid_bc(seq, chemistry):
                 return chemistry
 
@@ -470,6 +476,8 @@ def get_chemistry(assay: str, args_chemistry: str, fq1_list: list) -> str:
             return AutoSpace(fq1_list).get_chemistry()
         elif assay == "bulk_rna":
             return AutoBulkRNA(fq1_list).get_chemistry()
+        elif assay == "flv_CR":
+            return AutoFlv(fq1_list).get_chemistry()
         else:
             return AutoRNA(fq1_list).get_chemistry()
     else:
